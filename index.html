@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ledger" />
+  <meta name="application-name" content="Ledger" />
+  <meta name="description" content="Professional trade journal — track every trade, review performance." />
+  <title>Ledger — Trade Journal</title>
+
+  <!-- PWA Manifest (inline via data URI) -->
+  <link rel="manifest" href="data:application/json,%7B%22name%22%3A%22Ledger%20%E2%80%94%20Trade%20Journal%22%2C%22short_name%22%3A%22Ledger%22%2C%22description%22%3A%22Professional%20trade%20journal%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230a0a0f%22%2C%22theme_color%22%3A%22%230a0a0f%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHzdmcggeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiPjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjMGEwYTBmIi8%2BPHRleHQgeD0iNTAlIiB5PSI1NSUiIGZvbnQtZmFtaWx5PSJzZXJpZiIgZm9udC1zaXplPSIxMDAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNjOGI4OGEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiPkw8L3RleHQ%2BPC9zdmc%2B%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+
+  <!-- Apple touch icon inline SVG -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxODAiIGhlaWdodD0iMTgwIiB2aWV3Qm94PSIwIDAgMTgwIDE4MCI+PHJlY3Qgd2lkdGg9IjE4MCIgaGVpZ2h0PSIxODAiIHJ4PSIzNiIgZmlsbD0iIzBhMGEwZiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTUlIiBmb250LWZhbWlseT0ic2VyaWYiIGZvbnQtc2l6ZT0iMTAwIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjYzhiODhhIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkb21pbmFudC1iYXNlbGluZT0ibWlkZGxlIj5MPC90ZXh0Pjwvc3ZnPg==" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      background: #0a0a0f;
+      color: #e8e3d9;
+      font-family: 'DM Mono', 'Courier New', monospace;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #app { height: 100%; display: flex; flex-direction: column; }
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: #0a0a0f; }
+    ::-webkit-scrollbar-thumb { background: #2a2a3a; border-radius: 2px; }
+
+    /* ── HEADER ── */
+    #header {
+      height: 52px;
+      min-height: 52px;
+      border-bottom: 1px solid #1a1a24;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 20px;
+      background: #0a0a0f;
+      position: relative;
+      z-index: 100;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px; font-weight: 800; color: #c8b88a; letter-spacing: -0.02em;
+    }
+    .desktop-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-btn {
+      background: none; border: none; color: #555; cursor: pointer;
+      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.12em;
+      text-transform: uppercase; padding: 6px 12px; transition: color 0.2s;
+      position: relative; white-space: nowrap;
+    }
+    .nav-btn:hover { color: #e8e3d9; }
+    .nav-btn.active { color: #c8b88a; }
+    .nav-btn.active::after {
+      content: ''; position: absolute; bottom: -1px; left: 12px; right: 12px;
+      height: 1px; background: #c8b88a;
+    }
+    .trade-count { font-size: 9px; color: #2a2a3a; letter-spacing: 0.1em; }
+
+    /* ── MAIN ── */
+    #main {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 24px 20px;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* ── BOTTOM NAV ── */
+    #bottom-nav {
+      display: none;
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #0c0c12;
+      border-top: 1px solid #1a1a24;
+      z-index: 200;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav-inner { display: flex; }
+    .bnav-btn {
+      flex: 1; background: none; border: none; color: #3a3a4a; cursor: pointer;
+      font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.1em;
+      text-transform: uppercase; padding: 10px 8px 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      transition: color 0.15s; touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bnav-btn:active { background: #111118; }
+    .bnav-btn.active { color: #c8b88a; }
+    .bnav-btn svg { width: 20px; height: 20px; }
+
+    /* ── CARDS & COMPONENTS ── */
+    .stat-card {
+      background: #111118; border: 1px solid #1e1e2e;
+      padding: 14px 16px; position: relative; overflow: hidden;
+    }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0;
+      height: 1px; background: linear-gradient(90deg, transparent, #c8b88a22, transparent);
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(20px, 5vw, 26px); font-weight: 700; color: #e8e3d9; letter-spacing: -0.02em;
+    }
+    .sub-label { font-size: 9px; letter-spacing: 0.18em; color: #3a3a4a; text-transform: uppercase; margin-bottom: 5px; }
+
+    .pill {
+      display: inline-block; padding: 2px 7px; border-radius: 2px;
+      font-size: 9px; letter-spacing: 0.1em; font-weight: 500; white-space: nowrap;
+    }
+    .pill-long { background: #0d2e1a; color: #4dbb7a; border: 1px solid #1a5c35; }
+    .pill-short { background: #2e0d0d; color: #bb4d4d; border: 1px solid #5c1a1a; }
+
+    .tag {
+      display: inline-block; padding: 3px 8px; background: #1e1e2e;
+      border: 1px solid #2a2a3a; font-size: 10px; color: #666; margin: 2px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: #c8b88a; color: #0a0a0f; border: none; padding: 12px 22px;
+      font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.15em;
+      text-transform: uppercase; cursor: pointer; font-weight: 500;
+      transition: opacity 0.15s; touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-primary:active { opacity: 0.7; }
+    .btn-ghost {
+      background: none; color: #555; border: 1px solid #1e1e2e; padding: 12px 22px;
+      font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.15em;
+      text-transform: uppercase; cursor: pointer; transition: color 0.15s;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .btn-ghost:active { color: #e8e3d9; }
+    .btn-danger {
+      background: none; color: #bb4d4d; border: 1px solid #5c1a1a; padding: 9px 16px;
+      font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 0.12em;
+      text-transform: uppercase; cursor: pointer; transition: background 0.15s;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .btn-danger:active { background: #2e0d0d; }
+    .btn-back {
+      background: none; border: none; color: #444; cursor: pointer;
+      font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em;
+      margin-bottom: 10px; padding: 0; display: flex; align-items: center; gap: 5px;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Forms */
+    .form-field { display: flex; flex-direction: column; gap: 5px; }
+    .form-label { font-size: 9px; letter-spacing: 0.14em; color: #444; text-transform: uppercase; }
+    .form-input {
+      background: #111118; border: 1px solid #1e1e2e; color: #e8e3d9;
+      padding: 11px 13px; font-family: 'DM Mono', monospace; font-size: 15px;
+      outline: none; transition: border-color 0.2s; width: 100%;
+      -webkit-appearance: none; border-radius: 0;
+    }
+    .form-input:focus { border-color: #c8b88a44; }
+    textarea.form-input { resize: vertical; min-height: 90px; }
+    .form-select {
+      background: #111118; border: 1px solid #1e1e2e; color: #e8e3d9;
+      padding: 11px 34px 11px 13px; font-family: 'DM Mono', monospace; font-size: 15px;
+      outline: none; cursor: pointer; width: 100%;
+      -webkit-appearance: none; border-radius: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23444' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+    }
+
+    /* Grids */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 11px; }
+    .form-grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 11px; }
+    .form-grid-full { display: grid; gap: 14px; }
+
+    /* Trade rows */
+    .trade-row {
+      padding: 13px 14px; border-bottom: 1px solid #1a1a24;
+      cursor: pointer; transition: background 0.12s;
+      display: flex; flex-direction: column; gap: 6px;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    }
+    .trade-row:active { background: #13131a; }
+    .trade-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .trade-row-bot { display: flex; gap: 14px; }
+    .trade-row-left { display: flex; gap: 7px; align-items: center; }
+    .ticker-name { font-size: 14px; font-weight: 500; letter-spacing: 0.03em; }
+    .setup-name { font-size: 10px; color: #3a3a4a; }
+
+    /* Desktop table row */
+    .trade-table-row {
+      display: grid;
+      grid-template-columns: 72px 52px 1fr 72px 72px 88px;
+      align-items: center; gap: 10px;
+      padding: 11px 14px; border-bottom: 1px solid #1a1a24;
+      cursor: pointer; transition: background 0.12s;
+    }
+    .trade-table-row:hover { background: #13131a; }
+    .trade-table-header {
+      display: grid;
+      grid-template-columns: 72px 52px 1fr 72px 72px 88px;
+      gap: 10px; padding: 10px 14px 7px;
+      border-bottom: 1px solid #1a1a24;
+    }
+    .th { font-size: 8px; letter-spacing: 0.14em; color: #252530; text-transform: uppercase; }
+
+    /* Animations */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .fade-in { animation: fadeIn 0.22s ease forwards; }
+
+    /* Empty state */
+    .empty { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 56px 20px; color: #252530; text-align: center; }
+    .empty-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.5; }
+    .empty-text { font-size: 11px; letter-spacing: 0.1em; }
+
+    /* Pnl colors */
+    .win { color: #4dbb7a; }
+    .loss { color: #bb4d4d; }
+    .neutral { color: #555; }
+
+    /* Install banner */
+    #install-banner {
+      display: none;
+      background: #111118; border-bottom: 1px solid #1e1e2e;
+      padding: 10px 20px; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    #install-banner.show { display: flex; }
+    .install-text { font-size: 11px; color: #888; letter-spacing: 0.05em; }
+    .install-close { background: none; border: none; color: #444; cursor: pointer; font-size: 16px; line-height: 1; padding: 2px; }
+
+    /* Offline badge */
+    #offline-badge {
+      display: none; position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+      background: #2e1a0d; border: 1px solid #5c3a1a; color: #bb844d;
+      font-size: 10px; letter-spacing: 0.1em; padding: 5px 14px; z-index: 300;
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      #bottom-nav { display: block; }
+      .desktop-nav { display: none; }
+      .trade-count { display: none; }
+      #main { padding: 16px 13px calc(72px + env(safe-area-inset-bottom, 16px)); }
+      .grid-4 { grid-template-columns: 1fr 1fr; }
+      .form-grid-3 { grid-template-columns: 1fr 1fr; }
+      .form-grid-4 { grid-template-columns: 1fr 1fr; }
+      .desktop-table-header, .desktop-table-rows { display: none; }
+    }
+    @media (min-width: 641px) {
+      .mobile-rows { display: none; }
+    }
+    @media (max-width: 480px) {
+      .grid-3 { grid-template-columns: repeat(3,1fr); }
+    }
+    @media (min-width: 641px) {
+      .desktop-table-header { display: grid; }
+      .desktop-table-rows .trade-table-row { display: grid; }
+    }
+
+    /* PWA splash */
+    #splash {
+      position: fixed; inset: 0; background: #0a0a0f;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 999; transition: opacity 0.4s ease;
+    }
+    #splash.hide { opacity: 0; pointer-events: none; }
+    .splash-logo { font-family: 'Playfair Display', serif; font-size: 52px; font-weight: 800; color: #c8b88a; letter-spacing: -0.02em; }
+    .splash-sub { font-size: 9px; letter-spacing: 0.3em; color: #2a2a3a; text-transform: uppercase; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<!-- Splash screen -->
+<div id="splash">
+  <div class="splash-logo">L</div>
+  <div class="splash-sub">Trade Journal</div>
+</div>
+
+<!-- Offline badge -->
+<div id="offline-badge">⚠ OFFLINE</div>
+
+<!-- Install banner (shown on supported browsers) -->
+<div id="install-banner">
+  <span class="install-text">📲 Add Ledger to your home screen for the full app experience</span>
+  <div style="display:flex;gap:8px;flex-shrink:0">
+    <button class="btn-primary" style="padding:7px 14px;font-size:10px" id="install-btn">Install</button>
+    <button class="install-close" id="install-dismiss">✕</button>
+  </div>
+</div>
+
+<div id="app">
+  <!-- Header -->
+  <header id="header">
+    <span class="logo">LEDGER</span>
+    <nav class="desktop-nav">
+      <button class="nav-btn active" data-view="dashboard">Overview</button>
+      <button class="nav-btn" data-view="log">Trade Log</button>
+      <button class="nav-btn" data-view="new">+ New Trade</button>
+    </nav>
+    <span class="trade-count" id="trade-count">0 TRADES</span>
+  </header>
+
+  <!-- Main -->
+  <main id="main"></main>
+
+  <!-- Bottom Nav -->
+  <nav id="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="bnav-btn active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+        Overview
+      </button>
+      <button class="bnav-btn" data-view="log">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+          <rect x="9" y="3" width="6" height="4" rx="1"/>
+          <line x1="9" y1="12" x2="15" y2="12"/>
+          <line x1="9" y1="16" x2="13" y2="16"/>
+        </svg>
+        Log
+      </button>
+      <button class="bnav-btn" data-view="new">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="12" cy="12" r="9"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        New
+      </button>
+    </div>
+  </nav>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  LEDGER — Trade Journal PWA
+// ══════════════════════════════════════════
+const STORAGE_KEY = 'ledger_trades_v1';
+const EMOTIONS = ["😤 Disciplined","😰 Anxious","😎 Confident","🤔 Uncertain","🔥 FOMO","😴 Bored"];
+const SETUPS   = ["Breakout","Reversal","Trend Follow","Mean Revert","News Play","Scalp","Swing","Other"];
+
+// ── State ──────────────────────────────────
+let state = {
+  trades: [],
+  view: 'dashboard',
+  selectedId: null,
+  editId: null,
+  filterSide: 'all',
+  filterResult: 'all',
+  sortBy: 'date_desc',
+  search: '',
+  form: defaultForm(),
+};
+
+function defaultForm() {
+  return {
+    date: new Date().toISOString().split('T')[0],
+    ticker:'', side:'LONG', setup:'Breakout',
+    entry:'', exit:'', size:'', stopLoss:'', takeProfit:'',
+    emotion:'😎 Confident', notes:'', tags:''
+  };
+}
+
+// ── Persistence ────────────────────────────
+function loadTrades() {
+  try { state.trades = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { state.trades = []; }
+}
+function saveTrades() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.trades)); }
+  catch(e) { console.error('Save error', e); }
+}
+
+// ── Helpers ────────────────────────────────
+function calcPnL(t) {
+  const e = parseFloat(t.entry), x = parseFloat(t.exit), s = parseFloat(t.size);
+  if (!e || !x || !s) return null;
+  return t.side === 'LONG' ? (x - e) * s : (e - x) * s;
+}
+function calcRR(t) {
+  const e = parseFloat(t.entry), x = parseFloat(t.exit), sl = parseFloat(t.stopLoss);
+  if (!e || !x || !sl) return null;
+  const risk = Math.abs(e - sl);
+  if (!risk) return null;
+  const reward = t.side === 'LONG' ? x - e : e - x;
+  return (reward / risk).toFixed(2);
+}
+function fmtCur(v) {
+  return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(v);
+}
+function fmtDate(s) {
+  if (!s) return '—';
+  const d = new Date(s + 'T00:00:00');
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+function fmtDateShort(s) {
+  if (!s) return '—';
+  const d = new Date(s + 'T00:00:00');
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+function pnlClass(v) { return v > 0 ? 'win' : v < 0 ? 'loss' : 'neutral'; }
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Stats calc ─────────────────────────────
+function getStats() {
+  const trades = state.trades;
+  const closed = trades.filter(t => calcPnL(t) !== null);
+  const wins = closed.filter(t => calcPnL(t) > 0);
+  const losses = closed.filter(t => calcPnL(t) < 0);
+  const totalPnL = closed.reduce((s,t) => s + calcPnL(t), 0);
+  const winRate = closed.length > 0 ? ((wins.length / closed.length) * 100).toFixed(1) : 0;
+  const avgWin = wins.length > 0 ? wins.reduce((s,t) => s + calcPnL(t), 0) / wins.length : 0;
+  const avgLoss = losses.length > 0 ? losses.reduce((s,t) => s + calcPnL(t), 0) / losses.length : 0;
+  const bestWin = wins.length > 0 ? Math.max(...wins.map(t => calcPnL(t))) : null;
+  const worstLoss = losses.length > 0 ? Math.min(...losses.map(t => calcPnL(t))) : null;
+  return { trades, closed, wins, losses, totalPnL, winRate, avgWin, avgLoss, bestWin, worstLoss };
+}
+
+function getEquityCurve() {
+  return state.trades
+    .filter(t => calcPnL(t) !== null)
+    .sort((a,b) => new Date(a.date) - new Date(b.date))
+    .reduce((acc,t,i) => {
+      const prev = i === 0 ? 0 : acc[i-1].cumPnL;
+      acc.push({...t, cumPnL: prev + calcPnL(t)});
+      return acc;
+    }, []);
+}
+
+// ── Filtered trades ────────────────────────
+function getFiltered() {
+  return state.trades.filter(t => {
+    if (state.filterSide !== 'all' && t.side !== state.filterSide) return false;
+    if (state.filterResult === 'win' && (calcPnL(t)||0) <= 0) return false;
+    if (state.filterResult === 'loss' && (calcPnL(t)||0) >= 0) return false;
+    if (state.search && !t.ticker.toUpperCase().includes(state.search.toUpperCase())) return false;
+    return true;
+  }).sort((a,b) => {
+    if (state.sortBy === 'date_desc') return new Date(b.date) - new Date(a.date);
+    if (state.sortBy === 'date_asc') return new Date(a.date) - new Date(b.date);
+    if (state.sortBy === 'pnl_desc') return (calcPnL(b)||0) - (calcPnL(a)||0);
+    if (state.sortBy === 'pnl_asc') return (calcPnL(a)||0) - (calcPnL(b)||0);
+    return 0;
+  });
+}
+
+// ── SVG Equity Chart ───────────────────────
+function buildChart(curve) {
+  const W = 400, H = 72;
+  if (curve.length < 2) {
+    return `<svg width="100%" viewBox="0 0 ${W} ${H}" style="height:72px;display:block">
+      <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" fill="#252530" font-family="DM Mono,monospace" font-size="11">Log closed trades to see your curve</text>
+    </svg>`;
+  }
+  const vals = curve.map(t => t.cumPnL);
+  const minV = Math.min(0, ...vals), maxV = Math.max(0, ...vals);
+  const range = maxV - minV || 1;
+  const pts = curve.map((t,i) => {
+    const x = (i/(curve.length-1))*W;
+    const y = H - ((t.cumPnL - minV)/range)*H;
+    return `${x},${y}`;
+  }).join(' ');
+  const zY = H - ((0 - minV)/range)*H;
+  const lastPnL = curve[curve.length-1].cumPnL;
+  const color = lastPnL >= 0 ? '#4dbb7a' : '#bb4d4d';
+  const circles = curve.map((t,i) => {
+    const x = (i/(curve.length-1))*W;
+    const y = H - ((t.cumPnL - minV)/range)*H;
+    const c = t.cumPnL >= 0 ? '#4dbb7a' : '#bb4d4d';
+    return `<circle cx="${x}" cy="${y}" r="2.5" fill="${c}"/>`;
+  }).join('');
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="height:72px;display:block">
+    <line x1="0" y1="${zY}" x2="${W}" y2="${zY}" stroke="#1e1e2e" stroke-width="1"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5"/>
+    ${circles}
+  </svg>`;
+}
+
+// ── Trade row HTML ─────────────────────────
+function tradeRowHTML(t) {
+  const pnl = calcPnL(t);
+  const pnlStr = pnl !== null ? fmtCur(pnl) : 'Open';
+  const pnlCls = pnl !== null ? pnlClass(pnl) : 'neutral';
+  const sideClass = t.side === 'LONG' ? 'pill-long' : 'pill-short';
+  return `
+    <div class="trade-row" data-id="${esc(t.id)}">
+      <div class="trade-row-top">
+        <div class="trade-row-left">
+          <span class="pill ${sideClass}">${esc(t.side)}</span>
+          <span class="ticker-name">${esc(t.ticker)}</span>
+          ${t.setup ? `<span class="setup-name">${esc(t.setup)}</span>` : ''}
+        </div>
+        <span class="${pnlCls}" style="font-weight:500;font-size:14px">${pnlStr}</span>
+      </div>
+      <div class="trade-row-bot">
+        <span style="font-size:10px;color:#3a3a4a">${fmtDateShort(t.date)}</span>
+        ${t.entry ? `<span style="font-size:10px;color:#3a3a4a">In: $${esc(t.entry)}</span>` : ''}
+        ${t.exit ? `<span style="font-size:10px;color:#3a3a4a">Out: $${esc(t.exit)}</span>` : '<span style="font-size:10px;color:#3a3a4a">Open</span>'}
+      </div>
+    </div>`;
+}
+
+function tradeTableRowHTML(t) {
+  const pnl = calcPnL(t);
+  const pnlStr = pnl !== null ? fmtCur(pnl) : 'Open';
+  const pnlCls = pnl !== null ? pnlClass(pnl) : 'neutral';
+  const sideClass = t.side === 'LONG' ? 'pill-long' : 'pill-short';
+  return `
+    <div class="trade-table-row" data-id="${esc(t.id)}">
+      <span style="font-size:11px;color:#484858">${fmtDateShort(t.date)}</span>
+      <span class="pill ${sideClass}">${esc(t.side)}</span>
+      <div>
+        <div style="font-weight:500;font-size:13px">${esc(t.ticker)}</div>
+        ${t.setup ? `<div style="font-size:10px;color:#3a3a4a;margin-top:1px">${esc(t.setup)}</div>` : ''}
+      </div>
+      <span style="font-size:12px;color:#555">${t.entry ? '$'+esc(t.entry) : '—'}</span>
+      <span style="font-size:12px;color:#555">${t.exit ? '$'+esc(t.exit) : '—'}</span>
+      <span class="${pnlCls}" style="font-weight:500">${pnlStr}</span>
+    </div>`;
+}
+
+// ── VIEWS ──────────────────────────────────
+
+function renderDashboard() {
+  const s = getStats();
+  const curve = getEquityCurve();
+  const recent = [...state.trades].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,5);
+
+  return `<div class="fade-in">
+    <div style="margin-bottom:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <div class="sub-label">Trade Journal</div>
+        <div class="section-title">Overview</div>
+      </div>
+      <button class="btn-primary desktop-only-btn" id="dash-new-btn" style="display:none">+ Log Trade</button>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:10px">
+      ${[
+        ['Total P&L', fmtCur(s.totalPnL), s.totalPnL >= 0 ? '#4dbb7a' : '#bb4d4d'],
+        ['Win Rate', s.winRate+'%', '#c8b88a'],
+        ['Avg Win', fmtCur(s.avgWin), '#4dbb7a'],
+        ['Avg Loss', fmtCur(s.avgLoss), '#bb4d4d'],
+      ].map(([label, val, color]) => `
+        <div class="stat-card">
+          <div class="sub-label">${label}</div>
+          <div style="font-size:clamp(16px,4vw,22px);font-family:'Playfair Display',serif;color:${color};line-height:1">${val}</div>
+        </div>`).join('')}
+    </div>
+
+    <div class="stat-card" style="margin-bottom:10px;padding:16px 16px 12px">
+      <div class="sub-label">Equity Curve</div>
+      ${buildChart(curve)}
+    </div>
+
+    <div class="grid-3" style="margin-bottom:10px">
+      <div class="stat-card">
+        <div class="sub-label">Outcomes</div>
+        <div style="display:flex;gap:14px">
+          <div><div class="win" style="font-size:clamp(16px,4vw,20px);font-family:'Playfair Display',serif">${s.wins.length}</div><div style="font-size:9px;color:#3a3a4a;letter-spacing:.1em">WINS</div></div>
+          <div><div class="loss" style="font-size:clamp(16px,4vw,20px);font-family:'Playfair Display',serif">${s.losses.length}</div><div style="font-size:9px;color:#3a3a4a;letter-spacing:.1em">LOSSES</div></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="sub-label">Sides</div>
+        <div style="display:flex;gap:14px">
+          <div><div class="win" style="font-size:clamp(16px,4vw,20px);font-family:'Playfair Display',serif">${s.trades.filter(t=>t.side==='LONG').length}</div><div style="font-size:9px;color:#3a3a4a;letter-spacing:.1em">LONG</div></div>
+          <div><div class="loss" style="font-size:clamp(16px,4vw,20px);font-family:'Playfair Display',serif">${s.trades.filter(t=>t.side==='SHORT').length}</div><div style="font-size:9px;color:#3a3a4a;letter-spacing:.1em">SHORT</div></div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="sub-label">Best / Worst</div>
+        <div style="display:flex;gap:10px;flex-direction:column">
+          <div><div class="win" style="font-size:clamp(12px,3vw,15px);font-family:'Playfair Display',serif">${s.bestWin !== null ? fmtCur(s.bestWin) : '—'}</div><div style="font-size:9px;color:#3a3a4a;letter-spacing:.1em">BEST</div></div>
+          <div><div class="loss" style="font-size:clamp(12px,3vw,15px);font-family:'Playfair Display',serif">${s.worstLoss !== null ? fmtCur(s.worstLoss) : '—'}</div><div style="font-size:9px;color:#3a3a4a;letter-spacing:.1em">WORST</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stat-card" style="padding:0;overflow:hidden">
+      <div style="font-size:9px;letter-spacing:.14em;color:#3a3a4a;text-transform:uppercase;padding:14px 14px 10px">Recent Trades</div>
+      ${recent.length === 0
+        ? `<div class="empty"><div class="empty-icon">📒</div><div class="empty-text">No trades logged yet</div></div>`
+        : `<div class="mobile-rows">${recent.map(tradeRowHTML).join('')}</div>
+           <div class="desktop-table-header">
+             <div class="trade-table-header">${['Date','Side','Ticker','Entry','Exit','P&L'].map(h=>`<span class="th">${h}</span>`).join('')}</div>
+           </div>
+           <div class="desktop-table-rows">${recent.map(tradeTableRowHTML).join('')}</div>`
+      }
+    </div>
+  </div>`;
+}
+
+function renderLog() {
+  const filtered = getFiltered();
+  return `<div class="fade-in">
+    <div style="margin-bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div>
+        <div class="sub-label">All Entries</div>
+        <div class="section-title">Trade Log</div>
+      </div>
+      <button class="btn-primary" id="log-new-btn" style="display:none">+ Log Trade</button>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <input class="form-input" id="search-input" placeholder="Ticker..." value="${esc(state.search)}" style="width:100%;max-width:140px;font-size:13px"/>
+      <select class="form-select" id="filter-side" style="flex:1;min-width:100px">
+        <option value="all" ${state.filterSide==='all'?'selected':''}>All Sides</option>
+        <option value="LONG" ${state.filterSide==='LONG'?'selected':''}>Long</option>
+        <option value="SHORT" ${state.filterSide==='SHORT'?'selected':''}>Short</option>
+      </select>
+      <select class="form-select" id="filter-result" style="flex:1;min-width:100px">
+        <option value="all" ${state.filterResult==='all'?'selected':''}>All</option>
+        <option value="win" ${state.filterResult==='win'?'selected':''}>Wins</option>
+        <option value="loss" ${state.filterResult==='loss'?'selected':''}>Losses</option>
+      </select>
+      <select class="form-select" id="sort-by" style="flex:1;min-width:110px">
+        <option value="date_desc" ${state.sortBy==='date_desc'?'selected':''}>Newest</option>
+        <option value="date_asc" ${state.sortBy==='date_asc'?'selected':''}>Oldest</option>
+        <option value="pnl_desc" ${state.sortBy==='pnl_desc'?'selected':''}>P&L High</option>
+        <option value="pnl_asc" ${state.sortBy==='pnl_asc'?'selected':''}>P&L Low</option>
+      </select>
+    </div>
+
+    <div class="stat-card" style="padding:0;overflow:hidden">
+      ${filtered.length === 0
+        ? `<div class="empty"><div class="empty-icon">📊</div><div class="empty-text">${state.trades.length===0?'No trades logged yet':'No trades match filters'}</div></div>`
+        : `<div class="mobile-rows">${filtered.map(tradeRowHTML).join('')}</div>
+           <div class="desktop-table-header">
+             <div class="trade-table-header">${['Date','Side','Ticker / Setup','Entry','Exit','P&L'].map(h=>`<span class="th">${h}</span>`).join('')}</div>
+           </div>
+           <div class="desktop-table-rows">${filtered.map(tradeTableRowHTML).join('')}</div>`
+      }
+    </div>
+  </div>`;
+}
+
+function renderNew() {
+  const f = state.form;
+  const editLabel = state.editId ? `Edit — ${esc(f.ticker||'Trade')}` : 'Log a Trade';
+  const editSub = state.editId ? 'Editing Trade' : 'New Entry';
+
+  // Live PnL preview
+  const entry = parseFloat(f.entry), exit = parseFloat(f.exit), size = parseFloat(f.size);
+  let previewHTML = '';
+  if (entry && exit && size) {
+    const pnl = f.side === 'LONG' ? (exit-entry)*size : (entry-exit)*size;
+    const rr = calcRR(f);
+    previewHTML = `<div style="background:#111118;border:1px solid #1e1e2e;padding:14px 16px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;margin-top:2px">
+      <div>
+        <div class="sub-label">Projected P&L</div>
+        <div style="font-size:20px;font-family:'Playfair Display',serif;color:${pnl>=0?'#4dbb7a':'#bb4d4d'}">${fmtCur(pnl)}</div>
+      </div>
+      ${rr ? `<div><div class="sub-label">Risk/Reward</div><div style="font-size:20px;font-family:'Playfair Display',serif;color:#c8b88a">${rr}R</div></div>` : ''}
+    </div>`;
+  }
+
+  return `<div class="fade-in" style="max-width:660px">
+    <div style="margin-bottom:20px">
+      <div class="sub-label">${editSub}</div>
+      <div class="section-title">${editLabel}</div>
+    </div>
+    <div class="form-grid-full">
+      <div class="form-grid-3">
+        <div class="form-field">
+          <label class="form-label">Date *</label>
+          <input class="form-input" type="date" id="f-date" value="${esc(f.date)}"/>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Ticker *</label>
+          <input class="form-input" type="text" id="f-ticker" placeholder="AAPL" value="${esc(f.ticker)}" autocomplete="off" autocapitalize="characters"/>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Side</label>
+          <select class="form-select" id="f-side">
+            <option value="LONG" ${f.side==='LONG'?'selected':''}>Long</option>
+            <option value="SHORT" ${f.side==='SHORT'?'selected':''}>Short</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-4">
+        <div class="form-field">
+          <label class="form-label">Entry *</label>
+          <input class="form-input" type="number" id="f-entry" step="0.01" placeholder="0.00" value="${esc(f.entry)}" inputmode="decimal"/>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Exit</label>
+          <input class="form-input" type="number" id="f-exit" step="0.01" placeholder="0.00" value="${esc(f.exit)}" inputmode="decimal"/>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Size</label>
+          <input class="form-input" type="number" id="f-size" placeholder="100" value="${esc(f.size)}" inputmode="numeric"/>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Setup</label>
+          <select class="form-select" id="f-setup">
+            ${SETUPS.map(s=>`<option value="${s}" ${f.setup===s?'selected':''}>${s}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-3">
+        <div class="form-field">
+          <label class="form-label">Stop Loss</label>
+          <input class="form-input" type="number" id="f-stoploss" step="0.01" placeholder="0.00" value="${esc(f.stopLoss)}" inputmode="decimal"/>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Take Profit</label>
+          <input class="form-input" type="number" id="f-tp" step="0.01" placeholder="0.00" value="${esc(f.takeProfit)}" inputmode="decimal"/>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Emotion</label>
+          <select class="form-select" id="f-emotion">
+            ${EMOTIONS.map(e=>`<option value="${esc(e)}" ${f.emotion===e?'selected':''}>${esc(e)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      ${previewHTML}
+      <div class="form-field">
+        <label class="form-label">Notes / Rationale</label>
+        <textarea class="form-input" id="f-notes" rows="4" placeholder="Why did you take this trade?">${esc(f.notes)}</textarea>
+      </div>
+      <div class="form-field">
+        <label class="form-label">Tags (comma-separated)</label>
+        <input class="form-input" type="text" id="f-tags" placeholder="earnings, gap-up" value="${esc(f.tags)}"/>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-primary" id="submit-btn" style="flex:1;min-width:120px">${state.editId ? 'Save Changes' : 'Log Trade'}</button>
+        <button class="btn-ghost" id="cancel-btn" style="flex:1;min-width:100px">Cancel</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderDetail() {
+  const t = state.trades.find(x => x.id === state.selectedId);
+  if (!t) { setView('log'); return ''; }
+  const pnl = calcPnL(t);
+  const rr = calcRR(t);
+  const tags = t.tags ? t.tags.split(',').map(x=>x.trim()).filter(Boolean) : [];
+  return `<div class="fade-in" style="max-width:620px">
+    <div style="margin-bottom:20px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px">
+      <div>
+        <button class="btn-back" id="back-btn">← Back</button>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="section-title">${esc(t.ticker)}</div>
+          <span class="pill ${t.side==='LONG'?'pill-long':'pill-short'}">${esc(t.side)}</span>
+        </div>
+        <div style="font-size:10px;color:#3a3a4a;margin-top:4px;letter-spacing:.08em">${fmtDate(t.date)}${t.setup?' · '+esc(t.setup):''}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-shrink:0">
+        <button class="btn-ghost" id="edit-btn" style="padding:8px 12px;font-size:10px">Edit</button>
+        <button class="btn-danger" id="delete-btn">Delete</button>
+      </div>
+    </div>
+
+    ${pnl !== null ? `
+    <div class="stat-card" style="margin-bottom:10px;padding:20px">
+      <div style="display:flex;gap:28px;flex-wrap:wrap">
+        <div>
+          <div class="sub-label">Realized P&L</div>
+          <div style="font-size:clamp(24px,6vw,32px);font-family:'Playfair Display',serif;color:${pnl>=0?'#4dbb7a':'#bb4d4d'}">${fmtCur(pnl)}</div>
+        </div>
+        ${rr ? `<div><div class="sub-label">Risk/Reward</div><div style="font-size:clamp(24px,6vw,32px);font-family:'Playfair Display',serif;color:#c8b88a">${rr}R</div></div>` : ''}
+        <div>
+          <div class="sub-label">Size</div>
+          <div style="font-size:clamp(24px,6vw,32px);font-family:'Playfair Display',serif">${esc(t.size||'—')}</div>
+        </div>
+      </div>
+    </div>` : ''}
+
+    <div class="grid-2" style="margin-bottom:10px">
+      ${[['Entry Price', t.entry?'$'+t.entry:'—'],['Exit Price',t.exit?'$'+t.exit:'Open'],['Stop Loss',t.stopLoss?'$'+t.stopLoss:'—'],['Take Profit',t.takeProfit?'$'+t.takeProfit:'—']]
+        .map(([l,v])=>`<div class="stat-card"><div class="sub-label">${l}</div><div style="font-size:clamp(14px,3.5vw,17px);font-family:'Playfair Display',serif">${esc(v)}</div></div>`).join('')}
+    </div>
+
+    ${t.emotion ? `<div class="stat-card" style="margin-bottom:10px;padding:12px 16px;display:flex;gap:12px;align-items:center"><div class="sub-label" style="min-width:68px">Emotion</div><div style="font-size:14px;color:#c8b88a">${esc(t.emotion)}</div></div>` : ''}
+
+    ${t.notes ? `<div class="stat-card" style="margin-bottom:10px;padding:16px 18px"><div class="sub-label">Notes & Rationale</div><div style="font-size:13px;line-height:1.75;color:#777;white-space:pre-wrap;margin-top:8px;user-select:text;-webkit-user-select:text">${esc(t.notes)}</div></div>` : ''}
+
+    ${tags.length > 0 ? `<div style="margin-bottom:16px">${tags.map(tag=>`<span class="tag">${esc(tag)}</span>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+// ── Render ─────────────────────────────────
+function render() {
+  const main = document.getElementById('main');
+  const views = { dashboard: renderDashboard, log: renderLog, new: renderNew, detail: renderDetail };
+  main.innerHTML = (views[state.view] || renderDashboard)();
+  main.scrollTop = 0;
+
+  // Update nav active state
+  document.querySelectorAll('[data-view]').forEach(el => {
+    const v = el.dataset.view;
+    const isActive = v === state.view || (v === 'log' && state.view === 'detail');
+    el.classList.toggle('active', isActive);
+  });
+
+  // Update trade count
+  document.getElementById('trade-count').textContent = state.trades.length + ' TRADES';
+
+  // Show desktop-only buttons on large screens
+  if (window.innerWidth >= 641) {
+    const b = document.getElementById('dash-new-btn') || document.getElementById('log-new-btn');
+    if (b) b.style.display = '';
+  }
+
+  attachEvents();
+}
+
+// ── Events ─────────────────────────────────
+function attachEvents() {
+  const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+
+  // Nav buttons (header + bottom)
+  document.querySelectorAll('[data-view]').forEach(el => {
+    el.addEventListener('click', () => {
+      const v = el.dataset.view;
+      if (v === 'new') { state.form = defaultForm(); state.editId = null; }
+      setView(v);
+    });
+  });
+
+  // Dashboard
+  on('dash-new-btn', 'click', () => { state.form = defaultForm(); state.editId = null; setView('new'); });
+  on('log-new-btn', 'click', () => { state.form = defaultForm(); state.editId = null; setView('new'); });
+
+  // Trade rows → detail
+  document.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => { state.selectedId = el.dataset.id; setView('detail'); });
+  });
+
+  // Log filters
+  on('search-input', 'input', e => { state.search = e.target.value; render(); });
+  on('filter-side', 'change', e => { state.filterSide = e.target.value; render(); });
+  on('filter-result', 'change', e => { state.filterResult = e.target.value; render(); });
+  on('sort-by', 'change', e => { state.sortBy = e.target.value; render(); });
+
+  // New form — live PnL preview on numeric change
+  ['f-entry','f-exit','f-size','f-stoploss','f-tp'].forEach(id => {
+    on(id, 'input', e => {
+      const map = {'f-entry':'entry','f-exit':'exit','f-size':'size','f-stoploss':'stopLoss','f-tp':'takeProfit'};
+      state.form[map[id]] = e.target.value;
+      // Re-render only the preview section (light approach)
+      const entry = parseFloat(state.form.entry), exit = parseFloat(state.form.exit), size = parseFloat(state.form.size);
+      const existing = document.querySelector('#main .form-grid-full > div[style*="background:#111118"]');
+      if (entry && exit && size) {
+        const pnl = state.form.side === 'LONG' ? (exit-entry)*size : (entry-exit)*size;
+        const rr = calcRR(state.form);
+        const previewHTML = `<div style="background:#111118;border:1px solid #1e1e2e;padding:14px 16px;display:flex;gap:24px;flex-wrap:wrap;align-items:center;margin-top:2px">
+          <div><div class="sub-label">Projected P&L</div><div style="font-size:20px;font-family:'Playfair Display',serif;color:${pnl>=0?'#4dbb7a':'#bb4d4d'}">${fmtCur(pnl)}</div></div>
+          ${rr ? `<div><div class="sub-label">Risk/Reward</div><div style="font-size:20px;font-family:'Playfair Display',serif;color:#c8b88a">${rr}R</div></div>` : ''}
+        </div>`;
+        if (existing) {
+          existing.outerHTML = previewHTML;
+        } else {
+          const grid = document.querySelector('#main .form-grid-full');
+          const notesField = document.getElementById('f-notes');
+          if (grid && notesField) {
+            const preview = document.createElement('div');
+            preview.innerHTML = previewHTML;
+            grid.insertBefore(preview.firstElementChild, notesField.closest('.form-field'));
+          }
+        }
+      } else if (existing) {
+        existing.remove();
+      }
+    });
+  });
+
+  // Other form fields
+  const fieldMap = {'f-date':'date','f-ticker':'ticker','f-side':'side','f-setup':'setup','f-emotion':'emotion','f-notes':'notes','f-tags':'tags'};
+  Object.entries(fieldMap).forEach(([id, key]) => {
+    on(id, 'input', e => { state.form[key] = e.target.value; if (key === 'ticker') e.target.value = e.target.value.toUpperCase(); });
+    on(id, 'change', e => { state.form[key] = e.target.value; });
+  });
+
+  // Form submit
+  on('submit-btn', 'click', () => {
+    // Collect final values
+    const get = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+    state.form.date = get('f-date'); state.form.ticker = get('f-ticker').toUpperCase();
+    state.form.side = get('f-side'); state.form.setup = get('f-setup');
+    state.form.entry = get('f-entry'); state.form.exit = get('f-exit');
+    state.form.size = get('f-size'); state.form.stopLoss = get('f-stoploss');
+    state.form.takeProfit = get('f-tp'); state.form.emotion = get('f-emotion');
+    state.form.notes = get('f-notes'); state.form.tags = get('f-tags');
+
+    if (!state.form.ticker || !state.form.entry || !state.form.date) {
+      // Shake required fields
+      ['f-date','f-ticker','f-entry'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) { el.style.borderColor = '#bb4d4d'; setTimeout(()=>el.style.borderColor='',1500); }
+      });
+      return;
+    }
+
+    const trade = { ...state.form, id: state.editId || Date.now().toString() };
+    if (state.editId) {
+      state.trades = state.trades.map(t => t.id === state.editId ? trade : t);
+    } else {
+      state.trades.unshift(trade);
+    }
+    saveTrades();
+    state.editId = null;
+    state.form = defaultForm();
+    // Haptic feedback
+    if (navigator.vibrate) navigator.vibrate(30);
+    setView('log');
+  });
+
+  on('cancel-btn', 'click', () => { state.editId = null; state.form = defaultForm(); setView('log'); });
+
+  // Detail
+  on('back-btn', 'click', () => setView('log'));
+  on('edit-btn', 'click', () => {
+    const t = state.trades.find(x => x.id === state.selectedId);
+    if (t) { state.form = {...t}; state.editId = t.id; setView('new'); }
+  });
+  on('delete-btn', 'click', () => {
+    if (confirm('Delete this trade?')) {
+      state.trades = state.trades.filter(t => t.id !== state.selectedId);
+      saveTrades();
+      state.selectedId = null;
+      if (navigator.vibrate) navigator.vibrate([20,10,20]);
+      setView('log');
+    }
+  });
+}
+
+function setView(v) {
+  state.view = v;
+  render();
+}
+
+// ── Service Worker Registration ─────────────
+if ('serviceWorker' in navigator) {
+  const swCode = `
+const CACHE = 'ledger-v1';
+const ASSETS = ['./']; // minimal cache
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS))); self.skipWaiting(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(cached => {
+    const net = fetch(e.request).then(res => {
+      if (res && res.status === 200 && e.request.method === 'GET') {
+        const clone = res.clone();
+        caches.open(CACHE).then(c => c.put(e.request, clone));
+      }
+      return res;
+    }).catch(() => cached);
+    return cached || net;
+  }));
+});`;
+  const blob = new Blob([swCode], {type:'application/javascript'});
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl, {scope: './'}).catch(() => {});
+}
+
+// ── Install prompt ─────────────────────────
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const banner = document.getElementById('install-banner');
+  if (banner && !localStorage.getItem('ledger_install_dismissed')) banner.classList.add('show');
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    if (outcome === 'accepted') { document.getElementById('install-banner').classList.remove('show'); }
+    deferredInstallPrompt = null;
+  }
+});
+document.getElementById('install-dismiss').addEventListener('click', () => {
+  localStorage.setItem('ledger_install_dismissed', '1');
+  document.getElementById('install-banner').classList.remove('show');
+});
+
+// ── Offline detection ──────────────────────
+const offBadge = document.getElementById('offline-badge');
+window.addEventListener('offline', () => { offBadge.style.display = 'block'; });
+window.addEventListener('online', () => { offBadge.style.display = 'none'; });
+if (!navigator.onLine) offBadge.style.display = 'block';
+
+// ── Boot ───────────────────────────────────
+loadTrades();
+render();
+
+// Dismiss splash after fonts load (or 800ms max)
+document.fonts.ready.then(() => {
+  setTimeout(() => {
+    const splash = document.getElementById('splash');
+    if (splash) { splash.classList.add('hide'); setTimeout(()=>splash.remove(),400); }
+  }, 300);
+});
+setTimeout(() => {
+  const splash = document.getElementById('splash');
+  if (splash && !splash.classList.contains('hide')) { splash.classList.add('hide'); setTimeout(()=>splash.remove(),400); }
+}, 800);
+</script>
+</body>
+</html>
